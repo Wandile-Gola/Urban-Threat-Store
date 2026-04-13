@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop | Urban Threads</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- ICONS -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <h1 class="logo">URBAN THREADS</h1>
+
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search products...">
+    </div>
+
+    <div class="nav-icons">
+        <span id="navUser"></span>
+
+        <!-- SHOP ICON (active page) -->
+
+        <a href="index.html">
+         <span class="material-symbols-outlined">home</span>
+        </a>
+        <a href="shop.html" class="active">
+           <span class="material-symbols-outlined">store</span>
+        </a>
+        <!-- CART ICON -->
+        <a href="cart.html" class="cart-icon">
+            <span class="material-symbols-outlined">shopping_cart</span>
+            <span id="cartCount" class="cart-count">0</span>
+        </a>
+
+        <button id="logoutBtn">Logout</button>
+    </div>
+  </nav>
+
+  <!-- FILTERS -->
+  <section class="filters">
+    <button onclick="filterCategory('all')">All</button>
+    <button onclick="filterCategory('Hoodies')">Hoodies</button>
+    <button onclick="filterCategory('T-Shirts')">T-Shirts</button>
+    <button onclick="filterCategory('Sneakers')">Sneakers</button>
+    <button onclick="filterCategory('Accessories')">Accessories</button>
+  </section>
+
+  <!-- PRODUCTS GRID -->
+  <section id="products"></section>
+
+  <!-- SCRIPT -->
+  <script type="module" src="js/shop.js"></script>
+</body>
+</html>

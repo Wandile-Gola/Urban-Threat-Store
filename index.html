@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urban Threads</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+</head>
+<body>
+    <!-- NAVBAR -->
+  <nav class="navbar">
+    <h1 class="logo">URBAN THREADS</h1>
+    <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search products...">
+    <h2 id="greeting"></h2>
+  </div>
+
+  <!-- ICONS -->
+ <div class="nav-icons">
+
+  <!-- SHOP ICON -->
+   <a href="index.html" class="active">
+  <span class="material-symbols-outlined">home</span>
+</a>
+  <a href="shop.html">
+    <span class="material-symbols-outlined">store</span>
+  </a>
+
+  <!-- CART ICON -->
+  <a href="cart.html" class="cart-icon">
+    <span class="material-symbols-outlined">shopping_cart</span>
+    <span id="cartCount" class="cart-count">0</span>
+  </a>
+
+  <button id="logoutBtn">Logout</button>
+</div>
+</nav>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="hero-content">
+      <h2>Streetwear Redefined</h2>
+      <p>Discover the latest trends in urban fashion.</p>
+      <a href="shop.html" class="btn">SHOP NOW</a>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+   <section class="categories">
+    <div class="category">
+     <a href="shop.html?category=Hoodies">
+      <img src="https://th.bing.com/th/id/OIP.6ed4eRgf1kNFU35JZhTtaAHaHa?w=194&h=194&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3">
+      <h3>Hoodies</h3>
+      </a>
+    </div>
+
+    <div class="category">
+     <a href="shop.html?category=T-Shirts">
+      <img src="https://th.bing.com/th/id/OIP.oFinoBdBLJJyRQnQBRVENgHaJ3?w=193&h=257&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3">
+      <h3>T-Shirts</h3>
+      </a>
+    </div>
+
+    <div class="category">
+     <a href="shop.html?category=Sneakers">
+      <img src="https://i.redd.it/zinccgctwyt11.jpg">
+      <h3>Sneakers</h3>
+      </a>
+    </div>
+
+    <div class="category">
+     <a href="shop.html?category=Accessories">
+      <img src="https://th.bing.com/th/id/OIP.1gPf97CUeIem-IqsXnZ68gAAAA?w=219&h=190&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3">
+      <h3>Accessories</h3>
+      </a>
+    </div>
+  </section>
+
+  <!-- PROMO SECTION -->
+  <section class="promo">
+    <div class="promo-text">
+      <h2>UP TO 40% OFF</h2>
+      <p>Selected streetwear styles</p>
+      <a href="shop.html" class="btn">SHOP SALE</a>
+    </div>
+  </section>
+
+  <!-- NEW ARRIVALS -->
+<section class="new-arrivals">
+  <h2>NEW IN</h2>
+  <div class="products-preview">
+    <div class="preview-card">
+    <a href="shop.html?category=Hoodies">
+      <img src="https://th.bing.com/th/id/OIP.TywQAjgmWbLZjhs1jjjs-AHaFf?w=250&h=186&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3">
+      <p>Oversized Hoodie</p>
+    </a>
+    </div>
+
+    <div class="preview-card">
+    <a href="shop.html?category=Sneakers">
+      <img src="https://th.bing.com/th/id/OIP.80s6fYEFT1tqdAigv2a2qgHaE8?w=244&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3">
+      <p>Street Sneakers</p>
+      </a>
+    </div>
+
+    <div class="preview-card">
+    <a href="shop.html?category=T-Shirts">
+      <img src="https://th.bing.com/th/id/OIP.nq-0lubZmO670FEETfdECAHaJ3?w=193&h=257&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3">
+      <p>Graphic Tee</p>
+      </a>
+    </div>
+
+    <div class="preview-card">
+     <a href="shop.html?category=Accessories">
+      <img src="data:image/webp;base64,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">
+      <p>Cap & Accessories</p>
+     </a>
+    </div>
+  </div>
+</section>
+
+<!-- TRENDING BANNER -->
+<section class="banner">
+  <div class="banner-text">
+    <h2>STREET ESSENTIALS</h2>
+    <p>Upgrade your everyday look</p>
+    <a href="shop.html" class="btn">SHOP NOW</a>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter">
+  <h2>JOIN THE COMMUNITY</h2>
+  <p>Get updates on new drops & exclusive deals</p>
+  <input type="email" id="communityEmail" placeholder="Enter your email" required>
+  <button id="subscribeBtn" class="subscribebtn" type="button">Subscribe</button>
+  <p id="subscribeMsg" style="color:green; display: none;"></p>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-content">
+    <div>
+      <h3>Urban Threads</h3>
+      <p>Modern streetwear for everyday style.</p>
+    </div>
+
+    <div>
+      <h4>Shop</h4>
+      <p>Hoodies</p>
+      <p>T-Shirts</p>
+      <p>Sneakers</p>
+    </div>
+
+    <div>
+      <h4>Help</h4>
+      <p>Contact</p>
+      <p>Returns</p>
+      <p>FAQ</p>
+    </div>
+  </div>
+
+  <p class="footer-bottom">© 2026 Urban Threads</p>
+</footer>
+
+<script type="module" src="js/index.js"></script>
+</body>
+</html>
