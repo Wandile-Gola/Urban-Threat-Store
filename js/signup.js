@@ -9,7 +9,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const passwordInput = document.getElementById("signupPassword");
 
   window.signup = async function () {
-    if (!nameInput.value || !emailInput.value || !passwordInput.value) {
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!name || !email || !password) {
       alert("Please fill all fields");
       return;
     }
@@ -17,25 +21,27 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const userCredential = await createUserWithEmailAndPassword(
         auth,
-        emailInput.value,
-        passwordInput.value
+        email,
+        password
       );
 
       const user = userCredential.user;
 
-      // Save the user's name in Firestore
+      // ✅ SAVE FULL NAME PROPERLY
       await setDoc(doc(db, "users", user.uid), {
-        name: nameInput.value,
-        email: emailInput.value
+        name: name,
+        email: email,
+        createdAt: new Date()
       });
 
-      // Save name to localStorage
-      localStorage.setItem("userName", nameInput.value);
+      // ✅ Save locally
+      localStorage.setItem("userName", name);
 
       alert("Account created!");
       window.location.href = "index.html";
 
     } catch (error) {
+      console.error(error);
       alert(error.message);
     }
   };

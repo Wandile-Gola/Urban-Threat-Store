@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem("userName", `${data.firstName} ${data.lastName}`);
       }
 
-      alert("Login successful!");
+      localStorage.setItem("loginSuccess", "true")
       window.location.href = "index.html";
     } catch (err) {
       console.error(err);

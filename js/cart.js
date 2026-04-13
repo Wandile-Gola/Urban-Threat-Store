@@ -1,41 +1,61 @@
 import { checkAuth, logout } from "./auth.js";
 
-// Wait for the DOM to load
 document.addEventListener("DOMContentLoaded", () => {
-  // ===== ELEMENTS =====
+  // ================= ELEMENTS =================
   const navUser = document.getElementById("navUser");
   const cartContainer = document.getElementById("cartItems");
   const totalEl = document.getElementById("total");
   const logoutBtn = document.getElementById("logoutBtn");
+  const purchaseBtn = document.getElementById("purchaseBtn");
 
-  // ===== DATA =====
-  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  // ================= CART STATE =================
+  let cart = loadCart();
 
-  // ===== AUTH PROTECTION =====
+  function loadCart() {
+    return JSON.parse(localStorage.getItem("cart")) || [];
+  }
+
+  function saveCart() {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }
+
+  // ================= AUTH =================
   checkAuth((user) => {
     if (!user) {
-      // alert("Please login first!");
       window.location.href = "login.html";
     } else {
       if (navUser) navUser.innerText = user.email;
     }
   });
 
-  // ===== CART FUNCTIONS =====
-  function saveCart() {
-    localStorage.setItem("cart", JSON.stringify(cart));
-  }
-  
+  // ================= CART COUNT =================
+  function updateCartCount() {
+    const el = document.getElementById("cartCount");
+    if (!el) return;
 
+    const latestCart = loadCart();
+    el.innerText = latestCart.reduce((sum, item) => sum + item.qty, 0);
+  }
+
+  // ================= DISPLAY CART =================
   function displayCart() {
+    cart = loadCart(); // 🔥 ALWAYS SYNC FIRST
+
     if (!cartContainer || !totalEl) return;
 
     cartContainer.innerHTML = "";
     let total = 0;
 
     if (cart.length === 0) {
-      cartContainer.innerHTML = "<p>Your cart is empty</p>";
+      cartContainer.innerHTML = `
+        <div style="text-align:center; margin-top:40px; color: black">
+          <h3>Your cart is empty 🛒</h3>
+          <p>Looks like you haven’t added anything yet.</p>
+          <a href="shop.html" class="btn">Start Shopping</a>
+        </div>
+      `;
       totalEl.innerText = "";
+      updateCartCount();
       return;
     }
 
@@ -53,54 +73,59 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     totalEl.innerText = "Total: $" + total.toFixed(2);
+    updateCartCount();
   }
 
-  // ===== REMOVE ITEM =====
+  // ================= REMOVE ITEM =================
   window.removeFromCart = function (id) {
+    cart = loadCart();
     cart = cart.filter((item) => item.id !== id);
+
     saveCart();
     displayCart();
   };
 
-  // ===== LOGOUT =====
+  // ================= CLEAR CART (FIXED) =================
+  window.clearCart = function () {
+    const confirmClear = confirm("Are you sure you want to clear your cart?");
+    if (!confirmClear) return;
+
+    cart = [];
+    saveCart();
+    displayCart();
+  };
+
+  // ================= PURCHASE =================
+  if (purchaseBtn) {
+    purchaseBtn.addEventListener("click", () => {
+      cart = loadCart();
+
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+
+      alert("Purchase successful! 🎉");
+
+      cart = [];
+      saveCart();
+      displayCart();
+    });
+  }
+
+  // ================= LOGOUT (DO NOT CLEAR CART) =================
   if (logoutBtn) {
     logoutBtn.addEventListener("click", async () => {
       try {
-        sessionStorage.setItem("logout", "true")
+        sessionStorage.setItem("logout", "true");
         await logout();
-        localStorage.removeItem("cart"); // optional: clear cart on logout
         window.location.href = "login.html";
       } catch (err) {
         console.error("Logout error:", err);
-        alert("Failed to logout. Try again.");
       }
     });
   }
-const purchaseBtn = document.getElementById("purchaseBtn");
 
-if (purchaseBtn) {
-  purchaseBtn.addEventListener("click", () => {
-
-    if (cart.length === 0) {
-      alert("Your cart is empty!");
-      return;
-    }
-
-    alert("Purchase successful! 🎉");
-
-    // 🔥 CLEAR CART (update the SAME cart)
-    cart = [];
-    saveCart();
-
-    // 🔄 Refresh UI
-    displayCart();
-
-    // 🔢 Update counter (if exists)
-    if (typeof updateCartCount === "function") {
-      updateCartCount();
-    }
-  });
-}
-  // ===== INIT =====
+  // ================= INIT =================
   displayCart();
 });
