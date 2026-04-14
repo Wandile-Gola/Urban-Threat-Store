@@ -1,5 +1,6 @@
 // auth.js
 import { auth } from "./firebase.js";
+import { db } from "./firebase.js";
 import {
   onAuthStateChanged,
   signOut
@@ -20,13 +21,32 @@ export function checkAuth(callback) {
   });
 }
 
+export function setNavbarUser(user) {
+  const navUser = document.getElementById("navUser");
+
+  if (!navUser) return;
+
+  if (user) {
+    const storedName = localStorage.getItem("userName");
+
+    if (storedName) {
+      navUser.innerText = storedName;
+    } else {
+      navUser.innerText = user.email;
+    }
+  } else {
+    navUser.innerText = "";
+  }
+}
+
 export async function signup(email, password, firstName, lastName) {
   const userCredential = await createUserWithEmailAndPassword(auth, email, password);
   const user = userCredential.user;
 
+  const fullName = `${firstName} ${lastName}`;
+
   await setDoc(doc(db, "users", user.uid), {
-    firstName,
-    lastName,
+    name: fullName,
     email
   });
 

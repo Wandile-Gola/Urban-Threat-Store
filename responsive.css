@@ -1,0 +1,202 @@
+/* ===============================
+   GLOBAL RESPONSIVE FIXES
+================================= */
+
+@media (max-width: 1024px) {
+  .categories {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .products-preview {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  #products {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ===============================
+   TABLETS (768px)
+================================= */
+
+@media (max-width: 768px) {
+
+  /* NAVBAR */
+  .navbar {
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px;
+  }
+
+  .search-bar input {
+    width: 100%;
+  }
+
+  .nav-icons {
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* HERO */
+  .hero {
+    height: 70vh;
+    padding: 20px;
+  }
+
+  .hero-content h2 {
+    font-size: 2rem;
+  }
+
+  .hero-content p {
+    font-size: 1rem;
+  }
+
+  /* CATEGORIES */
+  .categories {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .category img {
+    height: 200px;
+  }
+
+  /* PRODUCTS */
+  #products {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 20px;
+  }
+
+  .product img {
+    height: 150px;
+  }
+
+  /* NEW ARRIVALS */
+  .products-preview {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* FILTERS */
+  .filters {
+    flex-wrap: wrap;
+  }
+
+  /* FOOTER */
+  .footer-content {
+    flex-direction: column;
+    gap: 20px;
+    text-align: center;
+  }
+}
+
+/* ===============================
+   MOBILE (480px)
+================================= */
+
+@media (max-width: 480px) {
+
+  /* NAVBAR */
+  .logo {
+    font-size: 1.2rem;
+  }
+
+  .search-bar input {
+    width: 100%;
+    font-size: 14px;
+  }
+
+  .nav-icons {
+    gap: 15px;
+    font-size: 20px;
+  }
+
+  /* HERO */
+  .hero {
+    height: 60vh;
+  }
+
+  .hero-content h2 {
+    font-size: 1.5rem;
+  }
+
+  .hero-content p {
+    font-size: 0.9rem;
+  }
+
+  /* PRODUCTS */
+  #products {
+    grid-template-columns: 1fr;
+  }
+
+  .product {
+    margin: 0 auto;
+  }
+
+  .product img {
+    height: 180px;
+  }
+
+  /* CART */
+  .cart-item {
+    font-size: 14px;
+  }
+
+  #total {
+    font-size: 16px;
+  }
+
+  button {
+    width: 100%;
+  }
+
+  /* AUTH */
+  .auth-container {
+    width: 90%;
+    padding: 20px;
+  }
+
+  /* NEWSLETTER */
+  .newsletter input {
+    width: 90%;
+  }
+
+  /* NEW ARRIVALS */
+  .products-preview {
+    grid-template-columns: 1fr;
+  }
+
+  /* BANNER */
+  .banner h2 {
+    font-size: 1.5rem;
+  }
+
+}
+
+/* ===============================
+   EXTRA SMALL DEVICES (360px)
+================================= */
+
+@media (max-width: 360px) {
+
+  .hero-content h2 {
+    font-size: 1.3rem;
+  }
+
+  .hero-content p {
+    font-size: 0.8rem;
+  }
+
+  .product h3 {
+    font-size: 0.9rem;
+  }
+
+  .product p {
+    font-size: 0.8rem;
+  }
+
+  .product h4 {
+    font-size: 1rem;
+  }
+
+}

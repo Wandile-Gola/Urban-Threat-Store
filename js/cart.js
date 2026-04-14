@@ -1,34 +1,46 @@
 import { checkAuth, logout } from "./auth.js";
+import { auth } from "./firebase.js";
 
 document.addEventListener("DOMContentLoaded", () => {
-  // ================= ELEMENTS =================
   const navUser = document.getElementById("navUser");
   const cartContainer = document.getElementById("cartItems");
   const totalEl = document.getElementById("total");
   const logoutBtn = document.getElementById("logoutBtn");
   const purchaseBtn = document.getElementById("purchaseBtn");
+  const hamburger = document.getElementById("hamburger");
+  const navMenu = document.getElementById("navMenu");
+  const navLinks = document.querySelectorAll("#navMenu a");
 
-  // ================= CART STATE =================
-  let cart = loadCart();
+  let cart = [];
+
+  function getCartKey() {
+    const user = auth.currentUser;
+    if (!user) return null;
+    return `cart_${user.uid}`;
+  }
 
   function loadCart() {
-    return JSON.parse(localStorage.getItem("cart")) || [];
+    const key = getCartKey();
+    if (!key) return [];
+    return JSON.parse(localStorage.getItem(key)) || [];
   }
 
   function saveCart() {
-    localStorage.setItem("cart", JSON.stringify(cart));
+    const key = getCartKey();
+    if (!key) return;
+    localStorage.setItem(key, JSON.stringify(cart));
   }
 
-  // ================= AUTH =================
   checkAuth((user) => {
     if (!user) {
       window.location.href = "login.html";
     } else {
-      if (navUser) navUser.innerText = user.email;
+      cart = loadCart();
+      displayCart();
+      updateCartCount();
     }
   });
 
-  // ================= CART COUNT =================
   function updateCartCount() {
     const el = document.getElementById("cartCount");
     if (!el) return;
@@ -37,9 +49,8 @@ document.addEventListener("DOMContentLoaded", () => {
     el.innerText = latestCart.reduce((sum, item) => sum + item.qty, 0);
   }
 
-  // ================= DISPLAY CART =================
   function displayCart() {
-    cart = loadCart(); // 🔥 ALWAYS SYNC FIRST
+    cart = loadCart();
 
     if (!cartContainer || !totalEl) return;
 
@@ -76,16 +87,21 @@ document.addEventListener("DOMContentLoaded", () => {
     updateCartCount();
   }
 
-  // ================= REMOVE ITEM =================
+  function showToast(message) {
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.innerText = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2000);
+  }
+
   window.removeFromCart = function (id) {
     cart = loadCart();
     cart = cart.filter((item) => item.id !== id);
-
     saveCart();
     displayCart();
   };
 
-  // ================= CLEAR CART (FIXED) =================
   window.clearCart = function () {
     const confirmClear = confirm("Are you sure you want to clear your cart?");
     if (!confirmClear) return;
@@ -95,9 +111,30 @@ document.addEventListener("DOMContentLoaded", () => {
     displayCart();
   };
 
-  // ================= PURCHASE =================
+  if (hamburger && navMenu) {
+    hamburger.addEventListener("click", () => {
+      navMenu.classList.toggle("active");
+    });
+  }
+
+  navLinks.forEach(link => {
+    link.addEventListener("click", () => {
+      navMenu.classList.remove("active");
+    });
+  });
+
   if (purchaseBtn) {
     purchaseBtn.addEventListener("click", () => {
+      const user = auth.currentUser;
+
+      if (!user) {
+        showToast("Login required to checkout 🛒");
+        setTimeout(() => {
+          window.location.href = "login.html";
+        }, 1500);
+        return;
+      }
+
       cart = loadCart();
 
       if (cart.length === 0) {
@@ -113,7 +150,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // ================= LOGOUT (DO NOT CLEAR CART) =================
   if (logoutBtn) {
     logoutBtn.addEventListener("click", async () => {
       try {
@@ -126,6 +162,5 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // ================= INIT =================
   displayCart();
 });

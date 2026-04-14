@@ -5,19 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urban Threads</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="responsive.css">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
 </head>
 <body>
     <!-- NAVBAR -->
-  <nav class="navbar">
-    <h1 class="logo">URBAN THREADS</h1>
-    <div class="search-bar">
+ <nav class="navbar">
+  <h1 class="logo">URBAN THREADS</h1>
+
+  <!-- 🔍 SEARCH -->
+  <div class="search-bar">
     <input type="text" id="searchInput" placeholder="Search products...">
-    <h2 id="greeting"></h2>
   </div>
 
-  <!-- ICONS -->
- <div class="nav-icons">
+  <!-- 🍔 HAMBURGER -->
+  <div class="hamburger" id="hamburger">
+    ☰
+  </div>
+
+  <!-- NAV ICONS -->
+  <div class="nav-icons" id="navMenu">
+    <span id="navUser"></span>
 
   <!-- SHOP ICON -->
    <a href="index.html" class="active">

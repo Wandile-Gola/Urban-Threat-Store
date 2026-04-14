@@ -1,6 +1,5 @@
-import { checkAuth } from "./auth.js";
-import { logout } from "./auth.js";
-import { db } from "./firebase.js";
+import { checkAuth, logout } from "./auth.js";
+import { db, auth } from "./firebase.js";
 import {
   collection,
   getDocs,
@@ -8,42 +7,47 @@ import {
   getDoc
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 
-// ================= ELEMENTS =================
 const navUser = document.getElementById("navUser");
 const productsContainer = document.querySelector("#products");
 const searchInput = document.getElementById("searchInput");
 
-// ================= DATA =================
-let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let cart = [];
 let allProducts = [];
 
-// ================= URL HELPERS =================
-function getCategoryFromURL() {
-  const params = new URLSearchParams(window.location.search);
-  return params.get("category");
+function getCartKey() {
+  const user = auth.currentUser;
+  if (!user) return null;
+  return `cart_${user.uid}`;
 }
 
-function getSearchFromURL() {
-  const params = new URLSearchParams(window.location.search);
-  return params.get("search");
+function loadCart() {
+  const key = getCartKey();
+  if (!key) return [];
+  return JSON.parse(localStorage.getItem(key)) || [];
 }
 
-// ================= AUTH =================
+function saveCart() {
+  const key = getCartKey();
+  if (!key) return;
+  localStorage.setItem(key, JSON.stringify(cart));
+}
+
 checkAuth(async (user) => {
   if (!user) {
     window.location.href = "login.html";
-  } else if (navUser) {
+  } else {
+    cart = loadCart();
+    updateCartCount();
+
     const storedName = localStorage.getItem("userName");
 
     if (storedName) {
       navUser.innerText = storedName;
     } else {
       const userDoc = await getDoc(doc(db, "users", user.uid));
-
       if (userDoc.exists()) {
         const data = userDoc.data();
         const fullName = data.name || `${data.firstName || ""} ${data.lastName || ""}`.trim();
-
         navUser.innerText = fullName;
         localStorage.setItem("userName", fullName);
       }
@@ -51,32 +55,33 @@ checkAuth(async (user) => {
   }
 });
 
-// ================= CART =================
-function saveCart() {
-  localStorage.setItem("cart", JSON.stringify(cart));
-}
-
 function updateCartCount() {
-  const cartCountEl = document.getElementById("cartCount");
-  if (!cartCountEl) return;
+  const el = document.getElementById("cartCount");
+  if (!el) return;
 
-  const total = cart.reduce((sum, item) => sum + item.qty, 0);
-  cartCountEl.innerText = total;
+  const latestCart = loadCart();
+  el.innerText = latestCart.reduce((sum, item) => sum + item.qty, 0);
 }
 
-// ================= TOAST =================
 function showToast(message) {
   const toast = document.createElement("div");
   toast.className = "toast";
   toast.innerText = message;
-
   document.body.appendChild(toast);
-
   setTimeout(() => toast.remove(), 2000);
 }
 
-// ================= CART FUNCTIONS =================
 window.addToCart = function (id, name, price) {
+  if (!auth.currentUser) {
+    showToast("Please login first 🔐");
+    setTimeout(() => {
+      window.location.href = "login.html";
+    }, 1500);
+    return;
+  }
+
+  cart = loadCart();
+
   const item = cart.find(p => p.id === id);
 
   if (item) {
@@ -91,13 +96,12 @@ window.addToCart = function (id, name, price) {
 };
 
 window.removeFromCart = function (id) {
+  cart = loadCart();
   cart = cart.filter(item => item.id !== id);
   saveCart();
   updateCartCount();
-  displayCart();
 };
 
-// ================= DISPLAY PRODUCTS =================
 function displayProducts(products) {
   if (!productsContainer) return;
 
@@ -118,58 +122,6 @@ function displayProducts(products) {
   });
 }
 
-// ================= CART DISPLAY =================
-function displayCart() {
-  const cartContainer = document.querySelector("#cartItems");
-  const totalEl = document.querySelector("#total");
-
-  if (!cartContainer || !totalEl) return;
-
-  cartContainer.innerHTML = "";
-
-  let total = 0;
-
-  cart.forEach(item => {
-    total += item.price * item.qty;
-
-    cartContainer.innerHTML += `
-      <div class="cart-item">
-        <h4>${item.name}</h4>
-        <p>Qty: ${item.qty}</p>
-        <p>$${item.price}</p>
-        <button onclick="removeFromCart('${item.id}')">Remove</button>
-      </div>
-    `;
-  });
-
-  totalEl.innerText = "Total: $" + total.toFixed(2);
-}
-
-// ================= CATEGORY FILTER =================
-window.filterCategory = function (category) {
-  const buttons = document.querySelectorAll(".filters button");
-
-  buttons.forEach(btn => btn.classList.remove("active"));
-
-  const activeBtn = [...buttons].find(btn =>
-    btn.innerText.toLowerCase() === category.toLowerCase() ||
-    (category === "all" && btn.innerText.toLowerCase() === "all")
-  );
-
-  if (activeBtn) activeBtn.classList.add("active");
-
-  if (category === "all") {
-    displayProducts(allProducts);
-  } else {
-    const filtered = allProducts.filter(
-      p => p.category.toLowerCase() === category.toLowerCase()
-    );
-
-    displayProducts(filtered);
-  }
-};
-
-// ================= LOAD PRODUCTS =================
 async function loadProducts() {
   const snapshot = await getDocs(collection(db, "products"));
 
@@ -182,53 +134,8 @@ async function loadProducts() {
     });
   });
 
-  const category = getCategoryFromURL();
-  const search = getSearchFromURL();
-
-  if (search) {
-    const filtered = allProducts.filter(p =>
-      p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.category.toLowerCase().includes(search.toLowerCase()) ||
-      p.description.toLowerCase().includes(search.toLowerCase())
-    );
-
-    displayProducts(filtered);
-  } else if (category) {
-    filterCategory(category);
-  } else {
-    displayProducts(allProducts);
-    filterCategory("all");
-  }
+  displayProducts(allProducts);
 }
 
-// ================= LOGOUT =================
-const logoutBtn = document.getElementById("logoutBtn");
-
-if (logoutBtn) {
-  logoutBtn.addEventListener("click", async () => {
-    sessionStorage.setItem("logout", "true");
-    await logout();
-    // localStorage.removeItem("cart");
-    window.location.href = "login.html";
-  });
-}
-
-// ================= INIT =================
 loadProducts();
-displayCart();
 updateCartCount();
-
-// ================= SEARCH (SHOP PAGE) =================
-if (searchInput) {
-  searchInput.addEventListener("input", () => {
-    const value = searchInput.value.toLowerCase();
-
-    const filtered = allProducts.filter(p =>
-      p.name.toLowerCase().includes(value) ||
-      p.category.toLowerCase().includes(value) ||
-      p.description.toLowerCase().includes(value)
-    );
-
-    displayProducts(filtered);
-  });
-}

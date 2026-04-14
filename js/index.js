@@ -1,4 +1,5 @@
 import { checkAuth, logout } from "./auth.js";
+import { setNavbarUser } from "./auth.js";
 import { db } from "./firebase.js";
 import { addDoc, collection } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 
@@ -6,14 +7,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const greetingEl = document.getElementById("greeting");
   const searchInput = document.getElementById("searchInput");
   const logoutBtn = document.getElementById("logoutBtn");
+  const hamburger = document.getElementById("hamburger");
+  const navMenu = document.getElementById("navMenu");
+  const navLinks = document.querySelectorAll("#navMenu a");
 
   // ================= AUTH =================
   checkAuth((user) => {
     if (!user) {
       window.location.href = "login.html";
     } else {
-      const name = localStorage.getItem("userName") || user.email;
-      if (greetingEl) greetingEl.innerText = `Hi ${name}!`;
+      setNavbarUser(user);
     }
   });
 
@@ -39,6 +42,18 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+
+  if (hamburger && navMenu) {
+    hamburger.addEventListener("click", () => {
+      navMenu.classList.toggle("active");
+    });
+  }
+
+  navLinks.forEach(link => {
+    link.addEventListener("click", () => {
+      navMenu.classList.remove("active");
+    });
+  });
 
   // ================= LOGOUT =================
   if (logoutBtn) {

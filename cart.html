@@ -1,17 +1,32 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cart | Urban Threads</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="responsive.css">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
 </head>
 <body>
 
   <!-- NAVBAR -->
-  <nav class="navbar">
+<nav class="navbar">
   <h1 class="logo">URBAN THREADS</h1>
 
-  <div class="nav-icons">
+  <!-- 🔍 SEARCH -->
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search products...">
+  </div>
+
+  <!-- 🍔 HAMBURGER -->
+  <div class="hamburger" id="hamburger">
+    ☰
+  </div>
+
+  <!-- NAV ICONS -->
+  <div class="nav-icons" id="navMenu">
+    <span id="navUser"></span>
+
     <a href="index.html">
       <span class="material-symbols-outlined">home</span>
     </a>
