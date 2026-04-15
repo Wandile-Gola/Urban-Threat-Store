@@ -1,4 +1,5 @@
 import { auth, db } from "./firebase.js";
+import { signup as firebaseSignup } from "./auth.js";
 import { createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
 import { setDoc, doc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
@@ -9,40 +10,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const passwordInput = document.getElementById("signupPassword");
 
   window.signup = async function () {
-    const name = nameInput.value.trim();
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
+    const fullName = document.getElementById("signupName").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    const password = document.getElementById("signupPassword").value;
 
-    if (!name || !email || !password) {
-      alert("Please fill all fields");
-      return;
-    }
+    const names = fullName.split(" ");
+    const firstName = names[0];
+    const lastName = names.slice(1).join("") || "";
 
     try {
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-
-      const user = userCredential.user;
-
-      // ✅ SAVE FULL NAME PROPERLY
-      await setDoc(doc(db, "users", user.uid), {
-        name: name,
-        email: email,
-        createdAt: new Date()
-      });
-
-      // ✅ Save locally
-      localStorage.setItem("userName", name);
-
-      alert("Account created!");
+      await firebaseSignup(email, password, firstName, lastName);
       window.location.href = "index.html";
-
-    } catch (error) {
-      console.error(error);
-      alert(error.message);
+    } catch (err) {
+      document.getElementById("signupError").innerText = err.message;
     }
   };
 

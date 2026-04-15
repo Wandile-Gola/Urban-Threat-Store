@@ -3,12 +3,9 @@ import { auth } from "./firebase.js";
 import { db } from "./firebase.js";
 import {
   onAuthStateChanged,
-  signOut
+  signOut,
+  createUserWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
-import { 
-  createUserWithEmailAndPassword 
-} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
-
 import { 
   doc, setDoc 
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
@@ -40,17 +37,22 @@ export function setNavbarUser(user) {
 }
 
 export async function signup(email, password, firstName, lastName) {
-  const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-  const user = userCredential.user;
+  try {
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const user = userCredential.user;
 
-  const fullName = `${firstName} ${lastName}`;
+    const fullName = `${firstName} ${lastName}`;
 
-  await setDoc(doc(db, "users", user.uid), {
-    name: fullName,
-    email
-  });
+    await setDoc(doc(db, "users", user.uid), {
+      name: fullName,
+      email
+    });
 
-  return user;
+    return user;
+  } catch (err) {
+    console.error(err);
+    throw err;
+  }
 }
 
 // ================= LOGOUT =================

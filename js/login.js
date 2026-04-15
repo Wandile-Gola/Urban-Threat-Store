@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const userDoc = await getDoc(doc(db, "users", user.uid));
       if (userDoc.exists()) {
         const data = userDoc.data();
-        localStorage.setItem("userName", `${data.firstName} ${data.lastName}`);
+        localStorage.setItem("userName", data.name);
       }
 
       localStorage.setItem("loginSuccess", "true")

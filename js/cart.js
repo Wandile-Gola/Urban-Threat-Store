@@ -1,4 +1,5 @@
 import { checkAuth, logout } from "./auth.js";
+import { setNavbarUser } from "./auth.js";
 import { auth } from "./firebase.js";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -13,20 +14,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let cart = [];
 
-  function getCartKey() {
-    const user = auth.currentUser;
+
+  
+  function getCartKey(user) {
     if (!user) return null;
     return `cart_${user.uid}`;
   }
 
   function loadCart() {
-    const key = getCartKey();
+    const key = getCartKey(auth.currentUser);
     if (!key) return [];
     return JSON.parse(localStorage.getItem(key)) || [];
   }
 
   function saveCart() {
-    const key = getCartKey();
+    const key = getCartKey(auth.currentUser);
     if (!key) return;
     localStorage.setItem(key, JSON.stringify(cart));
   }
@@ -35,7 +37,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!user) {
       window.location.href = "login.html";
     } else {
-      cart = loadCart();
+      setNavbarUser(user);
+
+      // ✅ FORCE correct user context
+      cart = JSON.parse(localStorage.getItem(`cart_${user.uid}`)) || [];
       displayCart();
       updateCartCount();
     }
@@ -76,14 +81,14 @@ document.addEventListener("DOMContentLoaded", () => {
       cartContainer.innerHTML += `
         <div class="cart-item">
           <h4>${item.name}</h4>
-          <p>Price: $${item.price}</p>
+          <p>Price: R ${item.price}</p>
           <p>Quantity: ${item.qty}</p>
           <button onclick="removeFromCart('${item.id}')">Remove</button>
         </div>
       `;
     });
 
-    totalEl.innerText = "Total: $" + total.toFixed(2);
+    totalEl.innerText = "Total: R " + total.toFixed(2);
     updateCartCount();
   }
 
@@ -153,7 +158,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (logoutBtn) {
     logoutBtn.addEventListener("click", async () => {
       try {
-        sessionStorage.setItem("logout", "true");
         await logout();
         window.location.href = "login.html";
       } catch (err) {
@@ -162,5 +166,4 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  displayCart();
 });

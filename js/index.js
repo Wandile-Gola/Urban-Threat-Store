@@ -1,6 +1,6 @@
 import { checkAuth, logout } from "./auth.js";
 import { setNavbarUser } from "./auth.js";
-import { db } from "./firebase.js";
+import { auth, db } from "./firebase.js";
 import { addDoc, collection } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -17,19 +17,26 @@ document.addEventListener("DOMContentLoaded", () => {
       window.location.href = "login.html";
     } else {
       setNavbarUser(user);
+      updateCartCount();
     }
   });
 
   // ================= CART COUNT =================
-  function updateCartCount() {
-    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+  function getCartKey() {
+    const user = auth.currentUser;
+    if (!user) return null;
+    return `cart_${user.uid}`;
+  }
+
+  function updateCartCount(user) {
+    const key = getCartKey(user);
+    const cart = key ? JSON.parse(localStorage.getItem(key)) || [] : [];
+
     const count = cart.reduce((sum, item) => sum + item.qty, 0);
 
     const cartCountEl = document.getElementById("cartCount");
     if (cartCountEl) cartCountEl.innerText = count;
   }
-
-  updateCartCount();
 
   // ================= SEARCH FROM INDEX =================
   if (searchInput) {
@@ -59,7 +66,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (logoutBtn) {
     logoutBtn.addEventListener("click", async () => {
       try {
-        sessionStorage.setItem("logout", "true");
         await logout();
         window.location.href = "login.html";
       } catch (err) {
